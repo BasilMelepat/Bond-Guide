@@ -1,7 +1,7 @@
 {
   "name": "bond-ledger-server",
-  "version": "1.0.57",
-  "build": 58,
+  "version": "1.0.58",
+  "build": 59,
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },
@@ -11,6 +11,7 @@
     "start": "tsx src/index.ts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "mongoose": "^8.9.0"

@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import { createHmac, scrypt, timingSafeEqual } from 'node:crypto';
 import mongoose from 'mongoose';
 
 const MAX_IDS = 500;
@@ -30,7 +31,6 @@ interface UserDoc {
   email: string;
   name: string;
   passwordHash: string;
-  createdAt: number;
 }
 
 const userSchema = new mongoose.Schema<UserDoc>(
@@ -38,10 +38,10 @@ const userSchema = new mongoose.Schema<UserDoc>(
     email: { type: String, required: true, unique: true, index: true },
     name: { type: String, required: true },
     passwordHash: { type: String, required: true },
-    createdAt: { type: Number, required: true },
   },
   // Shared `users` collection: one account works across the trackers that use the same database.
-  { versionKey: false, collection: 'users' },
+  // Same shape as the RDR2/GTA 6 servers: bcrypt hash, Date createdAt/updatedAt via timestamps, default __v.
+  { collection: 'users', timestamps: true },
 );
 const USER_MODEL = 'TrackerUser';
 const User =
@@ -98,13 +98,11 @@ const verify = (token: string): string | null => {
   }
 };
 
-const hashPassword = (password: string): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const salt = randomBytes(16);
-    scrypt(password, salt, 64, (error, key) => (error ? reject(error) : resolve(`${salt.toString('hex')}:${key.toString('hex')}`)));
-  });
+const BCRYPT_COST = 12;
+const hashPassword = (password: string): Promise<string> => bcrypt.hash(password, BCRYPT_COST);
 
-const checkPassword = (password: string, stored: string): Promise<boolean> =>
+// Legacy `salt:hash` scrypt format, written by earlier Bond builds.
+const checkScrypt = (password: string, stored: string): Promise<boolean> =>
   new Promise((resolve) => {
     const [salt, hash] = stored.split(':');
     if (!salt || !hash) return resolve(false);
@@ -113,6 +111,9 @@ const checkPassword = (password: string, stored: string): Promise<boolean> =>
       resolve(!error && key.length === expected.length && timingSafeEqual(key, expected));
     });
   });
+
+const checkPassword = async (password: string, stored: string): Promise<boolean> =>
+  /^\$2[aby]\$/.test(stored) ? bcrypt.compare(password, stored).catch(() => false) : checkScrypt(password, stored);
 
 const publicUser = (user: { _id: unknown; email: string; name: string }) => ({
   id: String(user._id),
@@ -165,7 +166,6 @@ app.post(
         email: creds.email,
         name: creds.name || creds.email.split('@')[0],
         passwordHash: await hashPassword(creds.password),
-        createdAt: Date.now(),
       });
       res.status(201).json({ token: sign(String(user._id)), user: publicUser(user) });
     } catch (error) {
