@@ -265,3 +265,44 @@ html:not(.entered) .title::after { animation-play-state: paused; }
 .title-row h1 { margin: 0; min-width: 0; }
 .title-row .sync { flex: none; }
 @media (max-width: 400px) { .title-row h1 { font-size: 2.1rem; } }
+
+/* Toolbar: search, hide-done chip, expand/collapse segmented control */
+.search { gap: 10px; }
+.combo-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input[type='search'] { height: 46px; padding: 0 40px 0 40px; -webkit-appearance: none; appearance: none; }
+.search input[type='search']::-webkit-search-cancel-button { display: none; }
+.combo:focus-within .combo-icon { color: var(--accent); }
+.combo-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; border: 0; color: var(--muted); font-size: 1.2rem; line-height: 1; letter-spacing: 0; }
+.combo-clear:hover { color: var(--fg); }
+.hide { position: relative; height: 46px; box-sizing: border-box; padding: 0 14px; gap: 9px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; transition: border-color .2s, color .2s; }
+.hide:hover { border-color: var(--line-strong); }
+.hide input { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border: 1.5px solid var(--line-strong); background: transparent; display: grid; place-content: center; flex: none; cursor: pointer; }
+.hide input::after { content: ''; width: 8px; height: 4px; border-left: 2px solid #000; border-bottom: 2px solid #000; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.hide input:checked { background: var(--accent); border-color: var(--accent); }
+.hide input:checked::after { opacity: 1; }
+.hide:has(input:checked) { color: var(--fg); border-color: var(--accent); }
+.hide:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kinds.tools { gap: 0; }
+.kinds.tools button { padding: 7px 14px; border: 1px solid var(--line); margin-left: -1px; display: inline-flex; align-items: center; gap: 8px; }
+.kinds.tools button:first-child { margin-left: 0; }
+.kinds.tools button::before { color: var(--accent); font-weight: 700; letter-spacing: 0; }
+.kinds.tools button:first-child::before { content: '+'; }
+.kinds.tools button:nth-of-type(2)::before { content: '\2212'; }
+.kinds.tools button:hover { border-color: var(--line-strong); position: relative; }
+@media (max-width: 400px) { .hide { padding: 0 10px; } }
+
+/* Hide done chip inside the expand/collapse toolbar */
+.kinds.tools { align-items: center; gap: 8px 0; }
+.kinds.tools .hide { margin-left: auto; height: 34px; padding: 0 12px; }
+@media (max-width: 400px) { .kinds.tools button { padding: 7px 10px; font-size: 0.7rem; } .kinds.tools .hide { padding: 0 9px; font-size: 0.66rem; letter-spacing: 0.1em; } }
+
+/* Hide done: same look as the Expand / Collapse buttons */
+.hide { display: inline-flex; align-items: center; gap: 8px; height: auto; padding: 7px 14px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; line-height: normal; }
+.hide input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; border: 0; pointer-events: none; }
+.hide::before { content: '\25CB'; color: var(--accent); font-weight: 700; letter-spacing: 0; }
+.hide:has(input:checked) { color: var(--fg); border-color: var(--accent); }
+.hide:has(input:checked)::before { content: '\25CF'; }
+.search .hide { align-self: stretch; }
+.kinds.tools .hide { height: auto; padding: 7px 14px; }
+@media (max-width: 400px) { .hide, .kinds.tools .hide { padding: 7px 10px; font-size: 0.7rem; letter-spacing: 0.12em; } }
+.kinds.tools .hide { align-self: stretch; }

@@ -206,8 +206,6 @@ const DataTools = ({ checked, onReplace }: { checked: ReadonlySet<string>; onRep
   );
 };
 
-type ChapterState = 'locked' | 'open' | 'done';
-const CHAPTER_PILL: Record<ChapterState, string> = { locked: 'Locked', open: 'Unlocked', done: 'Completed' };
 
 const SYNC_KEY_PATTERN = /^[A-Za-z0-9-]{16,64}$/;
 
@@ -357,17 +355,27 @@ const LockIcon = () => (
 type Suggestion = { label: string; hint: string };
 const MAX_SUGGESTIONS = 8;
 
+const HideDone = ({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) => (
+  <label className="hide">
+    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <span>Hide done</span>
+  </label>
+);
+
 const Search = ({
   value,
   onChange,
   hideDone,
   onHideDone,
+  showHide,
   suggestions,
 }: {
   value: string;
   onChange: (v: string) => void;
   hideDone: boolean;
   onHideDone: (v: boolean) => void;
+  /** False on pages that show the chip in their own toolbar instead. */
+  showHide: boolean;
   suggestions: readonly Suggestion[];
 }) => {
   const listId = useId();
@@ -410,6 +418,10 @@ const Search = ({
   return (
     <div className="search">
       <div className="combo">
+        <svg className="combo-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
         <input
           type="search"
           role="combobox"
@@ -418,7 +430,7 @@ const Search = ({
           aria-autocomplete="list"
           aria-activedescendant={expanded && active >= 0 ? `${listId}-${active}` : undefined}
           autoComplete="off"
-          placeholder="Search the checklist…"
+          placeholder="Search…"
           value={value}
           onChange={(e) => {
             onChange(e.target.value);
@@ -430,6 +442,20 @@ const Search = ({
           onKeyDown={onKeyDown}
           aria-label="Search checklist"
         />
+        {value !== '' && (
+          <button
+            type="button"
+            className="combo-clear"
+            aria-label="Clear search"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => {
+              onChange('');
+              setActive(-1);
+            }}
+          >
+            ×
+          </button>
+        )}
         {expanded && (
           <ul id={listId} role="listbox" className="combo-list">
             {options.map((option, index) => (
@@ -451,9 +477,7 @@ const Search = ({
           </ul>
         )}
       </div>
-      <label className="hide">
-        <input type="checkbox" checked={hideDone} onChange={(e) => onHideDone(e.target.checked)} /> Hide done
-      </label>
+      {showHide && <HideDone checked={hideDone} onChange={onHideDone} />}
     </div>
   );
 };
@@ -671,18 +695,26 @@ export const App = () => {
 
       <main>
         {tab !== 'about' && (
-          <Search value={query} onChange={setQuery} hideDone={hideDone} onHideDone={setHideDone} suggestions={suggestions} />
+          <Search
+            value={query}
+            onChange={setQuery}
+            hideDone={hideDone}
+            onHideDone={setHideDone}
+            showHide={tab !== 'chapters' && tab !== 'dlc'}
+            suggestions={suggestions}
+          />
         )}
 
         {tab === 'chapters' && (
           <>
-            <div className="kinds">
+            <div className="kinds tools">
               <button type="button" onClick={() => setExpanded(new Set(MAIN_CHAPTERS.map((c) => c.number)))}>
-                Expand all
+                Expand
               </button>
               <button type="button" onClick={() => setExpanded(new Set())}>
-                Collapse all
+                Collapse
               </button>
+              <HideDone checked={hideDone} onChange={setHideDone} />
             </div>
             <div className="grid">
             {MAIN_CHAPTERS.map((chapter) => {
@@ -697,11 +729,6 @@ export const App = () => {
             const hasNested = true;
             const isOpen = q !== '' || expanded.has(chapter.number);
             const lock = locks.get(chapter.id);
-            const state: ChapterState = lock
-              ? 'locked'
-              : checked.has(chapter.id)
-                ? 'done'
-                : 'open';
             return (
               <section
                 key={chapter.id}
@@ -729,7 +756,6 @@ export const App = () => {
                     unlocked.has(chapter.number) ? undefined : `Finish ${lock?.name ?? 'the previous chapter'} to open it`
                   }
                 />
-                {!lock && state === 'done' && <span className="pill done">{CHAPTER_PILL.done}</span>}
                 {!lock && canRelock(chapter) && (
                   <button type="button" className="relock" onClick={() => relock(chapter)}>
                     Lock
@@ -847,13 +873,14 @@ export const App = () => {
         )}
         {tab === 'dlc' && (
           <>
-            <div className="kinds">
+            <div className="kinds tools">
               <button type="button" onClick={() => setDlcOpen(new Set(DLCS.map((d) => d.id)))}>
-                Expand all
+                Expand
               </button>
               <button type="button" onClick={() => setDlcOpen(new Set())}>
-                Collapse all
+                Collapse
               </button>
+              <HideDone checked={hideDone} onChange={setHideDone} />
             </div>
             <div className="grid">
               {DLCS.map((dlc) => {
