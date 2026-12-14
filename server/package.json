@@ -1,7 +1,7 @@
 {
   "name": "bond-ledger-server",
-  "version": "1.0.56",
-  "build": 57,
+  "version": "1.0.57",
+  "build": 58,
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

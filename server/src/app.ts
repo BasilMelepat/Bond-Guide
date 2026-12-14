@@ -18,10 +18,10 @@ const progressSchema = new mongoose.Schema<ProgressDoc>(
     checked: { type: [String], default: [] },
     updatedAt: { type: Number, required: true, default: 0 },
   },
-  // Explicit collection: shares a database with the RDR2/GTA 6 trackers, so never rely on pluralized defaults.
-  { versionKey: false, collection: 'firstlight_progress' },
+  // Explicit collection: shares a database with the rdr2-progress and gta6-progress collections, so never rely on pluralized defaults.
+  { versionKey: false, collection: 'bond-progress' },
 );
-const MODEL_NAME = 'FirstLightProgress';
+const MODEL_NAME = 'BondProgress';
 const Progress =
   (mongoose.models[MODEL_NAME] as mongoose.Model<ProgressDoc> | undefined) ??
   mongoose.model<ProgressDoc>(MODEL_NAME, progressSchema);
