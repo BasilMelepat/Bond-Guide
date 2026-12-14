@@ -260,3 +260,8 @@ html:not(.entered) .title::after { animation-play-state: paused; }
 .sibling span { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .sibling small { opacity: .65; font-size: 13px; }
 .sibling svg { color: var(--accent); flex: none; }
+
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; }
+.title-row h1 { margin: 0; min-width: 0; }
+.title-row .sync { flex: none; }
+@media (max-width: 400px) { .title-row h1 { font-size: 2.1rem; } }

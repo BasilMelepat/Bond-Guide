@@ -633,15 +633,17 @@ export const App = () => {
         <p className="greet">
           <strong>Moneypenny:</strong> {greeting()}
         </p>
-        <ScrambleTitle key={tab} text={PAGE_TITLE[tab]} />
+        <div className="title-row">
+          <ScrambleTitle key={tab} text={PAGE_TITLE[tab]} />
+          <button className={`sync ${status}`} onClick={() => setShowSync((s) => !s)} type="button">
+            {STATUS_LABEL[status]}
+          </button>
+        </div>
         <Bar done={pageProgress.done} total={pageProgress.total} />
         <p className="sub">
           {pageProgress.done}/{pageProgress.total} {tab === 'about' ? 'overall' : 'complete'} ·{' '}
           {percent(pageProgress.done, pageProgress.total)}%
         </p>
-        <button className={`sync ${status}`} onClick={() => setShowSync((s) => !s)} type="button">
-          {STATUS_LABEL[status]}
-        </button>
         {showSync && (
           <div className="panel">
             <p>
